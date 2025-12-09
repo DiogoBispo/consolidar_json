@@ -12,7 +12,7 @@ console = Console()
 
 
 # ======================================================
-# 🔧 AUTO-CORREÇÃO LEVE (Modo A)
+#  AUTO-CORREÇÃO LEVE (Modo A)
 # ======================================================
 def safe_autofix_json(raw):
     """
@@ -54,7 +54,7 @@ def safe_autofix_json(raw):
 
 
 # ======================================================
-# 🔁 DEEP MERGE
+#  DEEP MERGE
 # ======================================================
 def deep_merge(base, new):
     for key, value in new.items():
@@ -70,7 +70,7 @@ def deep_merge(base, new):
 
 
 # ======================================================
-# 📦 JSON vazio?
+#  JSON vazio?
 # ======================================================
 def is_json_empty(data):
     if data is None:
@@ -83,12 +83,12 @@ def is_json_empty(data):
 
 
 # ======================================================
-# 📁 PROCESSAR UMA PASTA COMPLETA
+#  PROCESSAR UMA PASTA COMPLETA
 # ======================================================
 def consolidate_folder_jsons(folder_path, folder_name):
 
     consolidated = {}
-    tree = Tree(f"[bold cyan]📁 Pasta: {folder_name}[/]")
+    tree = Tree(f"[bold cyan] Pasta: {folder_name}[/]")
 
     json_files_found = False
 
@@ -107,11 +107,11 @@ def consolidate_folder_jsons(folder_path, folder_name):
         file_path = os.path.join(folder_path, file)
         subtitle = os.path.splitext(file)[0]
 
-        branch = tree.add(f"[yellow]📄 {file}[/]")
+        branch = tree.add(f"[yellow] {file}[/]")
 
         # Arquivo vazio (0 bytes)
         if os.path.getsize(file_path) == 0:
-            branch.add("[yellow]⚠️ Ignorado (arquivo vazio 0 bytes)[/]")
+            branch.add("[yellow] Ignorado (arquivo vazio 0 bytes)[/]")
             continue
 
         # Ler conteúdo bruto
@@ -119,11 +119,11 @@ def consolidate_folder_jsons(folder_path, folder_name):
             with open(file_path, "r", encoding="utf-8") as f:
                 raw = f.read().strip()
         except Exception as e:
-            branch.add(f"[red]❌ Erro ao abrir arquivo: {e}[/]")
+            branch.add(f"[red] Erro ao abrir arquivo: {e}[/]")
             continue
 
         if raw in ("", "null", "{}", "[]"):
-            branch.add("[yellow]⚠️ Ignorado (JSON vazio)[/]")
+            branch.add("[yellow] Ignorado (JSON vazio)[/]")
             continue
 
         # Tentar carregar JSON
@@ -131,36 +131,36 @@ def consolidate_folder_jsons(folder_path, folder_name):
             data = json.loads(raw)
 
         except json.JSONDecodeError:
-            branch.add("[yellow]⚠️ JSON inválido — tentando correção leve...[/]")
+            branch.add("[yellow] JSON inválido — tentando correção leve...[/]")
 
             fixed = safe_autofix_json(raw)
 
             if fixed is not None:
-                branch.add("[green]✔️ Correção aplicada com sucesso[/]")
+                branch.add("[green] Correção aplicada com sucesso[/]")
                 data = fixed
             else:
-                branch.add("[red]❌ Correção falhou — arquivo ignorado[/]")
+                branch.add("[red] Correção falhou — arquivo ignorado[/]")
                 continue
 
         except Exception as e:
-            branch.add(f"[red]❌ Erro inesperado ao carregar JSON: {e}[/]")
+            branch.add(f"[red] Erro inesperado ao carregar JSON: {e}[/]")
             continue
 
         # JSON vazio após correção?
         if is_json_empty(data):
-            branch.add("[yellow]⚠️ Ignorado (JSON vazio após correção)[/]")
+            branch.add("[yellow] Ignorado (JSON vazio após correção)[/]")
             continue
 
         # Merge profundo
         if subtitle in consolidated:
             consolidated[subtitle] = deep_merge(consolidated[subtitle], data)
-            branch.add("[green]🔄 Merge profundo aplicado[/]")
+            branch.add("[green] Merge profundo aplicado[/]")
         else:
             consolidated[subtitle] = data
-            branch.add("[green]✔️ Adicionado[/]")
+            branch.add("[green] Adicionado[/]")
 
     if not json_files_found:
-        console.print(f"[yellow]⚠️ Nenhum JSON encontrado em {folder_path}\n[/]")
+        console.print(f"[yellow] Nenhum JSON encontrado em {folder_path}\n[/]")
         return None
 
     # Criar arquivo final dentro da pasta
@@ -173,33 +173,33 @@ def consolidate_folder_jsons(folder_path, folder_name):
     except Exception as e:
         console.print(
             Panel.fit(
-                f"[red]❌ Erro ao salvar arquivo final[/]\n"
+                f"[red] Erro ao salvar arquivo final[/]\n"
                 f"[white]{output_file}\nMensagem: {e}",
                 title="[red]Erro[/]"
             )
         )
         return None
 
-    tree.add(f"[bold green]💾 Criado: {output_file}[/]")
+    tree.add(f"[bold green] Criado: {output_file}[/]")
     console.print(tree)
     return output_file
 
 
 # ======================================================
-# 🚀 FUNÇÃO PRINCIPAL (MODO NORMAL + MODO RECURSIVO)
+#  FUNÇÃO PRINCIPAL (MODO NORMAL + MODO RECURSIVO)
 # ======================================================
 def consolidate_jsons(base_dir, recursive=False):
     if not os.path.isdir(base_dir):
-        print(f"[red]❌ Diretório inválido: '{base_dir}'[/]")
+        print(f"[red] Diretório inválido: '{base_dir}'[/]")
         sys.exit(1)
 
-    console.print(f"\n[bold cyan]🔍 Diretório base: {base_dir}[/]\n")
+    console.print(f"\n[bold cyan] Diretório base: {base_dir}[/]\n")
 
     # =============================
     # MODO RECURSIVO
     # =============================
     if recursive:
-        console.print("[blue]🔁 Modo recursivo ativado — todas as subpastas serão processadas\n[/]")
+        console.print("[blue] Modo recursivo ativado — todas as subpastas serão processadas\n[/]")
 
         for root, dirs, files in os.walk(base_dir):
 
@@ -212,12 +212,12 @@ def consolidate_jsons(base_dir, recursive=False):
             ]
 
             if not json_files:
-                console.print(f"[dim]⏭️ Ignorado (sem JSON válido): {root}[/]")
+                console.print(f"[dim]⏭ Ignorado (sem JSON válido): {root}[/]")
                 continue
 
             folder_name = os.path.basename(root)
 
-            console.print(f"[cyan]🔍 Encontrado JSON válido em:[/] {root}")
+            console.print(f"[cyan] Encontrado JSON válido em:[/] {root}")
 
             consolidate_folder_jsons(root, folder_name)
 
@@ -225,7 +225,7 @@ def consolidate_jsons(base_dir, recursive=False):
     # MODO NORMAL (apenas subpastas diretas)
     # =============================
     else:
-        console.print("[yellow]➡️ Modo padrão — apenas subpastas diretas\n[/]")
+        console.print("[yellow] Modo padrão — apenas subpastas diretas\n[/]")
 
         for folder in os.listdir(base_dir):
             folder_path = os.path.join(base_dir, folder)
@@ -233,11 +233,11 @@ def consolidate_jsons(base_dir, recursive=False):
             if os.path.isdir(folder_path):
                 consolidate_folder_jsons(folder_path, folder)
 
-    console.print("\n[bold green]🔥 Finalizado com sucesso![/]\n")
+    console.print("\n[bold green] Finalizado com sucesso![/]\n")
 
 
 # ======================================================
-# 🖥️ CLI
+#  CLI
 # ======================================================
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
